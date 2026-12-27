@@ -24,6 +24,8 @@
   "files": [
     "src/",
     "proto/",
+    "scripts/generate-types.js",
+    "LICENSES/",
     "ADVANCED_USAGE.md",
     "CUSTOM_RPC.md",
     "DEVELOPMENT.md",
@@ -46,7 +48,7 @@
     "protobuf",
     "nodejs"
   ],
-  "license": "MIT",
+  "license": "MIT AND AGPL-3.0-or-later",
   "bugs": {
     "url": "https://github.com/dutu/bisq-api-node/issues"
   },

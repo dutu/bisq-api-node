@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 import * as grpc from '@grpc/grpc-js'
 import { loadSync } from '@grpc/proto-loader'
 import { fileURLToPath } from 'node:url'

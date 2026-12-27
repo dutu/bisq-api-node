@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
@@ -34,6 +36,8 @@ test('the packed package installs and runs as native ESM without build artifacts
     'CUSTOM_RPC.md',
     'DEVELOPMENT.md',
     'LICENSE',
+    'LICENSES/AGPL-3.0-or-later.txt',
+    'LICENSES/MIT.txt',
     'README.md',
     'TYPESCRIPT.md',
     'package.json',
@@ -41,6 +45,7 @@ test('the packed package installs and runs as native ESM without build artifacts
     'proto/grpc.proto',
     'proto/grpc_services.proto',
     'proto/pb.proto',
+    'scripts/generate-types.js',
     'src/grpc.js',
     'src/index.d.ts',
     'src/index.js',
@@ -49,7 +54,7 @@ test('the packed package installs and runs as native ESM without build artifacts
   assert.deepEqual(
     [...names].sort(),
     [...allowed].sort(),
-    'the publication allowlist must include only runtime, protobuf and documentation files',
+    'the tarball must match the publication allowlist',
   )
 
   const manifest = JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8'))
@@ -74,17 +79,24 @@ test('the packed package installs and runs as native ESM without build artifacts
     path.join(directory, filename),
   ], consumer)
 
-  const installedManifest = JSON.parse(await readFile(
-    path.join(consumer, 'node_modules/bisq-api-node/package.json'),
-    'utf8',
-  ))
+  const installedPackage = path.join(consumer, 'node_modules/bisq-api-node')
+  const installedManifest = JSON.parse(await readFile(path.join(installedPackage, 'package.json'), 'utf8'))
   assert.deepEqual(Object.keys(installedManifest.dependencies).sort(), [
     '@grpc/grpc-js',
     '@grpc/proto-loader',
   ])
   assert.equal(installedManifest.type, 'module')
+  assert.equal(installedManifest.license, 'MIT AND AGPL-3.0-or-later')
   assert.equal(installedManifest.exports['.'].types, './src/index.d.ts')
   assert.equal(installedManifest.exports['.'].require, undefined)
+  for (const licensePath of ['LICENSE', 'LICENSES/MIT.txt', 'LICENSES/AGPL-3.0-or-later.txt']) {
+    assert.deepEqual(
+      await readFile(path.join(installedPackage, licensePath)),
+      await readFile(path.join(root, licensePath)),
+    )
+  }
+  const declarations = await readFile(path.join(installedPackage, 'src/index.d.ts'), 'utf8')
+  assert.match(declarations, /^\/\/ SPDX-License-Identifier: AGPL-3\.0-or-later\n/)
 
   execFileSync(process.execPath, ['--input-type=module', '--eval', `
     import assert from 'node:assert/strict'

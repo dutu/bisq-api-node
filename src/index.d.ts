@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Derived from the Bisq protobuf definitions at https://github.com/bisq-network/bisq.
+// See proto/README.md for the pinned upstream revision and local modifications.
 // Generated from proto/grpc_services.proto by scripts/generate-types.js. Do not edit.
 
 export interface BisqOptions {

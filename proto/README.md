@@ -1,7 +1,7 @@
 # Bisq protobuf definitions
 
 The upstream portions of these files are pinned to Bisq `v1.10.13`, commit
-[`8de1c9ea5f7a52313e2bb688e722d6c0fe856cb7`](https://github.com/bisq-network/bisq/tree/8de1c9ea5f7a52313e2bb688e722d6c0fe856cb7):
+[`acdcc1dc6f80b473f53e7b3879e64f4b26fcd5ae`](https://github.com/bisq-network/bisq/tree/acdcc1dc6f80b473f53e7b3879e64f4b26fcd5ae):
 
 | Bundled file | Upstream path |
 | --- | --- |
@@ -9,8 +9,9 @@ The upstream portions of these files are pinned to Bisq `v1.10.13`, commit
 | `grpc_services.proto` | `proto-grpc/src/main/proto/grpc_services.proto` |
 | `pb.proto` | `proto/src/main/proto/pb.proto` |
 
-The upstream license headers are retained in all three files. `grpc.proto` and
-`grpc_services.proto` also carry two local daemon extensions:
+The schema files are licensed under [AGPL-3.0-or-later](../LICENSES/AGPL-3.0-or-later.txt) and retain
+their upstream license headers. On 2026-10-09, this project modified
+`grpc.proto` and `grpc_services.proto` to add two local daemon extensions:
 
 - `Offers.CloneOffer`
 - `Wallets.SendBtcFromAddresses`

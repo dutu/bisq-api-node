@@ -16,6 +16,7 @@ npm run test:package
 | --- | --- |
 | `src/` | Runtime client, internal gRPC transport and generated declarations. |
 | `proto/` | Bundled Bisq protobuf definitions and upstream provenance. |
+| `LICENSES/` | Full MIT and AGPL license texts. |
 | `scripts/` | Maintenance generator for `src/index.d.ts`. |
 | `test/unit/` | Offline constructor, transport and RPC coverage tests. |
 | `test/helpers/` | Loopback gRPC fixtures shared by unit tests. |
@@ -60,12 +61,14 @@ The source revision and local extensions are recorded in
 1. Select a released Bisq 1 version and record its exact commit.
 2. Replace the shared portions of `proto/grpc.proto`,
    `proto/grpc_services.proto` and `proto/pb.proto` from that one revision.
-3. Preserve the AGPL headers and reapply any intentionally retained local
-   extension as a clearly marked patch.
+3. Keep the upstream copyright and license notices and the
+   `AGPL-3.0-or-later` SPDX identifiers. Reapply retained local extensions and
+   document them and their modification dates in [proto/README.md](proto/README.md).
 4. Compare message fields, field numbers, scalar types, response nesting and RPC
    deprecation options with the previous bundle.
-5. Run `npm run generate:types`, review the generated diff, and update the
-   official method inventory in `test/unit/rpc-coverage.test.js`.
+5. Run `npm run generate:types` and review the generated diff, including the
+   AGPL SPDX identifier and Bisq attribution at the top of `src/index.d.ts`.
+   Update the official method inventory in `test/unit/rpc-coverage.test.js`.
 6. Update compatibility and migration documentation, then run all checks.
 
 All definitions must come from the same upstream commit. Do not mix protobuf
@@ -90,9 +93,16 @@ two local extensions.
 then compiles the consumer with NodeNext and bundler module resolution.
 
 `npm run test:package` packs the package, verifies the explicit publication
-allowlist, installs the tarball into a temporary npm consumer and checks native
-ESM imports, protobuf loading, declarations, runtime dependencies and the absence
-of Babel, CommonJS output, tests and development files.
+allowlist, and checks native ESM imports, protobuf loading, and
+declarations in a clean npm consumer. It also checks that the tarball contains
+the root license notice, both license texts, and the inputs for regenerating
+declarations.
+
+Each npm release includes the protobuf sources and `scripts/generate-types.js`.
+To regenerate declarations from a release, unpack its npm tarball, run
+`npm install --include=dev` in the unpacked package, then run
+`npm run generate:types`. The generator restores the SPDX identifier and the
+upstream attribution on every run.
 
 ## CI and releases
 

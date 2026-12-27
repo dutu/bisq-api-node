@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 import * as grpc from '@grpc/grpc-js'
 import { GrpcTransport, loadBisqDefinition } from './grpc.js'
 

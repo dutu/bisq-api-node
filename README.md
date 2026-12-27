@@ -205,4 +205,8 @@ falls back between the two methods.
 
 ## License
 
-[MIT](./LICENSE)
+The original JavaScript implementation, development scripts, tests, and
+original documentation are licensed under [MIT](LICENSES/MIT.txt). The bundled
+Bisq protobuf definitions and the TypeScript declarations generated from them
+are licensed under [AGPL-3.0-or-later](LICENSES/AGPL-3.0-or-later.txt).
+The npm package includes both license texts and a [component notice](LICENSE).

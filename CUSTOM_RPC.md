@@ -1,8 +1,9 @@
 # Custom Bisq daemon gRPC API reference
 
 This reference documents the `SendBtcFromAddresses` and `CloneOffer` extensions
-used by the private `custom-api` branch. It follows the request/response layout
-of the [Bisq RPC reference](https://bisq-network.github.io/slate/#rpc-method-createoffer).
+included in this package for matching custom daemons. It follows the
+request/response layout of the
+[Bisq RPC reference](https://bisq-network.github.io/slate/#rpc-method-createoffer).
 Both methods require a matching custom daemon; a daemon without the requested
 method returns `UNIMPLEMENTED`.
 
@@ -44,8 +45,7 @@ import Bisq from 'bisq-api-node'
 const bisq = new Bisq({ ipAddress: '127.0.0.1:9998', password: 'my-api-password' })
 ```
 
-See [DEVELOPMENT.md](DEVELOPMENT.md) for installation from the `custom-api`
-GitHub branch.
+See [README.md](README.md) for installation and basic client configuration.
 
 ## RPC Method SendBtcFromAddresses
 
@@ -309,9 +309,9 @@ it has a different maker-fee and offer-creation contract.
 | `UNKNOWN` | A placement, wallet, or underlying exception was mapped through the daemon's generic error handler. |
 
 Transport errors such as `DEADLINE_EXCEEDED` can also occur. The Node.js wrapper
-uses a ten-second deadline and rejects its promise with the original gRPC
-error, including status, details and metadata. It validates parameter names
-locally; unknown keys throw before any RPC is sent.
+uses the configured client deadline (ten seconds by default) and rejects with
+the original gRPC error, including status, details and metadata. It validates
+parameter names locally; unknown keys throw before any RPC is sent.
 
 The referenced daemon defaults to one `SendBtcFromAddresses` call per second
 and ten `CloneOffer` calls per second. Custom rate-meter configuration can

@@ -1,180 +1,208 @@
-bisq-api-node
-=============
+# bisq-api-node
 
-**bisq-api-node** is a Node.js wrapper that simplifies the process of interacting with both local and remote Bisq API endpoints.
+[![Tests](https://github.com/dutu/bisq-api-node/actions/workflows/nodejs-ci.yml/badge.svg)](https://github.com/dutu/bisq-api-node/actions/workflows/nodejs-ci.yml)
 
-The Bisq API is built on the gRPC framework.<br> 
-**bisq-api-node** abstracts away the complexities of gRPC communication. Developers can interact with the Bisq API in a simplified and intuitive manner, without the need to directly handle the intricacies of the underlying gRPC implementation.
+**bisq-api-node** is a lightweight Node.js client for the Bisq 1 daemon gRPC API.
+It exposes the daemon's methods through ten service objects while keeping gRPC
+status codes, metadata and protobuf serialization intact.
 
-The functionality of **bisq-api-node** is organized in a single class, making it straightforward to use.
+The [Bisq 2 API](https://bisq.wiki/Bisq_2) and the Bisq 1 bridge services are
+outside the scope of this module. This client validates top-level protobuf field
+names and forwards RPC parameters; it does not reproduce Bisq trading or wallet
+business logic.
 
+## Contents
 
-### Contents
-* [Install](#install)
-* [Usage](#usage)
-    * [Constructor](#constructor)
-    * [Methods](#methods)
-    * [Custom daemon RPC reference](CUSTOM_RPC.md)
-    * [Requirements for target Bisq API Daemon ](#requirements-for-target-bisq-api-daemon )
+* [Requirements](#requirements)
+* [Installation](#installation)
+* [Quick start](#quick-start)
+* [Constructor configuration](#constructor-configuration)
+* [Public API](#public-api)
+* [Errors and connection cleanup](#errors-and-connection-cleanup)
+* [TakeOffer migration](#takeoffer-migration)
+* [Documentation](#documentation)
+* [License](#license)
 
+## Requirements
 
-# Install
+Node.js 22.13.0 or later is required. The package uses native ES modules, has no
+build or install hook, and has only two runtime dependencies: `@grpc/grpc-js` and
+`@grpc/proto-loader`.
 
-```shell
-npm install --save bisq-api-node
+The bundled official RPC definitions and protobuf schemas are from Bisq
+`v1.10.13`. Some individual methods work against older or newer daemons; see
+[version-specific compatibility](ADVANCED_USAGE.md#version-specific-api-compatibility).
+
+## Installation
+
+```sh
+npm install bisq-api-node
 ```
-or
-```shell
-yarn add bisq-api-node
+
+An immutable GitHub branch or commit can also be installed directly. No build
+step runs during installation:
+
+```sh
+npm install github:dutu/bisq-api-node#<branch-or-commit>
 ```
 
-Node.js 22 or later is required.
+Use a `.mjs` file or set `"type": "module"` in the consuming package. CommonJS
+distributions and Babel build artifacts are not published.
 
-# Usage
+## Quick start
 
-Import the class using ES modules:
+Start a Bisq 1 daemon with a non-empty `--apiPassword`, then create one `Bisq`
+client. The default export and named export are the same class.
 
 ```js
 import Bisq from 'bisq-api-node'
+
+const bisq = new Bisq({
+  ipAddress: '127.0.0.1:9998',
+  password: process.env.BISQ_API_PASSWORD
+})
+
+try {
+  const version = await bisq.getVersion.getVersion()
+  const network = await bisq.wallets.getNetwork()
+  console.log(version, network)
+} finally {
+  bisq.close()
+}
 ```
 
-or CommonJS:
+## Constructor configuration
+
+`new Bisq(options)` accepts one object:
+
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `ipAddress` | string | Required | gRPC daemon target in `host:port` form. The existing name is retained for compatibility. |
+| `password` | string | Required | Daemon API password, sent as `password` gRPC metadata on each call. |
+| `timeout` | number | `10000` | Positive request deadline in milliseconds. |
+
+The constructor performs no network I/O and emits no logs. Settings are fixed
+for the lifetime of the client.
+
+## Public API
+
+Each RPC method accepts an optional parameter object whose top-level keys must be
+the protobuf field names. Unknown keys throw synchronously before a request is
+sent. The method returns a `Promise` for the unmodified daemon response.
+
+### `bisq.disputeAgents`
+
+`registerDisputeAgent`
+
+### `bisq.help`
+
+`getMethodHelp`
+
+### `bisq.offers`
+
+`getOfferCategory`, `getBsqSwapOffer`, `getOffer`, `getMyBsqSwapOffer`,
+`getBsqSwapOffers`, `getOffers`, `getMyBsqSwapOffers`, `getMyOffers`,
+`createBsqSwapOffer`, `createOffer`, `cloneOffer`, `editOffer`, `cancelOffer`
+
+### `bisq.paymentAccounts`
+
+`createPaymentAccount`, `getPaymentAccounts`, `getPaymentMethods`,
+`getPaymentAccountForm`, `createCryptoCurrencyPaymentAccount`,
+`getCryptoCurrencyPaymentMethods`
+
+### `bisq.price`
+
+`getMarketPrice`, `getAverageBsqTradePrice`
+
+### `bisq.shutdownServer`
+
+`stop`
+
+### `bisq.trades`
+
+`getTrade`, `getTrades`, `takeOfferByHash`, `takeOffer`,
+`confirmPaymentStarted`, `confirmPaymentStartedXmr`, `confirmPaymentReceived`,
+`closeTrade`, `failTrade`, `unFailTrade`, `withdrawFunds`
+
+### `bisq.wallets`
+
+`getNetwork`, `getDaoStatus`, `getWalletSyncStatus`, `getBalances`,
+`getAddressBalance`, `getUnusedBsqAddress`, `sendBsq`, `sendBtc`,
+`sendBtcFromAddresses`, `verifyBsqSentToAddress`, `getTxFeeRate`,
+`setTxFeeRatePreference`, `unsetTxFeeRatePreference`, `getTransactions`,
+`getTransaction`, `getFundingAddresses`, `setWalletPassword`,
+`removeWalletPassword`, `lockWallet`, `unlockWallet`
+
+### `bisq.getVersion`
+
+`getVersion`
+
+### `bisq.dao`
+
+`getCycleInfo`, `getCycles`, `getProposals`, `getBallots`, `getMyVotes`,
+`getVoteResults`, `getBondedRoles`, `getDaoParamValue`,
+`createCompensationProposal`, `createReimbursementProposal`,
+`createChangeParamProposal`, `createBondedRoleProposal`,
+`createConfiscateBondProposal`, `createGenericProposal`,
+`createRemoveAssetProposal`, `setVote`, `publishBlindVote`, `getRawTransaction`
+
+All 72 official methods in Bisq v1.10.13 are covered. The private `CloneOffer`
+and `SendBtcFromAddresses` daemon extensions are documented separately in
+[CUSTOM_RPC.md](CUSTOM_RPC.md); an official daemon returns `UNIMPLEMENTED`.
+
+## Errors and connection cleanup
+
+Parameter validation throws synchronously. Network and daemon failures reject
+with the native `@grpc/grpc-js` error, preserving properties such as `code`,
+`details` and `metadata`. The client does not retry, including for operations
+that change offers, trades or wallets.
+
+`bisq.close()` synchronously closes every instantiated gRPC service client and
+is idempotent. RPC calls made after `close()` reject even if no client had yet
+been created. The client creates each service client lazily and reuses it for
+subsequent calls.
+
+## TakeOffer migration
+
+Bisq v1.10.13 marks `Trades.TakeOffer`, exposed as
+`bisq.trades.takeOffer(parameters)`, as deprecated. The daemon rejects an
+ID-only take with `FAILED_PRECONDITION`. Select an offer and pass both its ID
+and payload hash to `bisq.trades.takeOfferByHash(parameters)`:
 
 ```js
-const Bisq = require('bisq-api-node')
-```
+const { offers } = await bisq.offers.getOffers({
+  direction: 'buy',
+  currency_code: 'EUR'
+})
+const offer = offers.find((candidate) => {
+  return candidate.id === offerId
+    && candidate.offer_payload_hash === offerHash
+})
 
-## Constructor
+if (!offer) {
+  throw new Error('Offer is no longer available')
+}
 
-* `new Bisq({ ipAddress, password })`
-
-You must supply the IP address of your Bisq daemon and the API password.
-
-Example:
-
-```js
-const bisq = new Bisq({ ipAddress: '192.168.1.230:9998', password: 'myapiPassword' })
-```
-
-
-## Methods
-
-Available RPC Methods are described in the official [Bisq gRPC API reference documentation](https://bisq-network.github.io/slate/#introduction).
-
-The custom daemon extensions `SendBtcFromAddresses` and `CloneOffer` are documented
-in the [custom gRPC API reference](CUSTOM_RPC.md), with request/response tables,
-direct gRPC examples, and validation rules.
-
-A method can be simply accessed using the format `.serviceName.methodName`.
-
-For example, you would call gRPC method `GetMarketPrice` of service `Price` like this:  `bisq.price.getMarketPrice({ currency_code: 'usd' })`.
-> Note that both the service name and method name are starting with a small letter.
-
-All methods accept one object parameter, which is used to pass all gRPC request parameters for the API call.
-
-All methods return a promise.
-
-Example:
-```js
-result  = await bisq.offers.getOffers({ direction: 'BUY', currency_code: 'xmr'})
-console.log(result)
-```
-
-
-### Restricted BTC withdrawals (custom daemon)
-
-This branch exposes `bisq.wallets.sendBtcFromAddresses(parameters)` for a custom
-daemon implementing `Wallets.SendBtcFromAddresses`:
-
-```js
-const result = await bisq.wallets.sendBtcFromAddresses({
-  address: destinationAddress,
-  amount: '0.02',
-  tx_fee_rate: '10',
-  memo: 'Personal withdrawal',
-  source_addresses: [sourceAddressA, sourceAddressB],
+await bisq.trades.takeOfferByHash({
+  offer_id: offer.id,
+  offer_payload_hash: offer.offer_payload_hash,
+  payment_account_id: paymentAccountId,
+  taker_fee_currency_code: 'BSQ'
 })
 ```
 
-`source_addresses` must contain at least one eligible wallet address. The daemon
-validates every source, deduplicates addresses, and restricts inputs to that set.
-It may use a subset of the selected addresses when sufficient. Missing or empty
-sources, blank strings, unknown addresses, and ineligible wallet addresses must
-fail with `INVALID_ARGUMENT`. Insufficient selected funds must fail even when
-other wallet addresses have enough BTC.
+`takeOffer()` remains for compatibility with older daemons. The client never
+falls back between the two methods.
 
-`amount` includes the transaction fee; the destination receives the amount minus
-the fee, subject to existing dust handling. `tx_fee_rate` and `memo` are optional.
-The memo is wallet metadata and is not written on-chain. The immediate reply may
-omit it. The method returns the same reply shape as `sendBtc`.
+## Documentation
 
-Wallet eligibility and transaction input restrictions are enforced by the
-daemon. This client forwards the supplied list without discovering, expanding,
-or filtering source addresses. `getFundingAddresses()` is not a complete list
-of eligible withdrawal sources.
+* [Advanced usage](ADVANCED_USAGE.md)
+* [TypeScript](TYPESCRIPT.md)
+* [Custom daemon RPC extensions](CUSTOM_RPC.md)
+* [Development and testing](DEVELOPMENT.md)
+* [Bisq v1.10.13 protobuf provenance](proto/README.md)
+* [GitHub Releases](https://github.com/dutu/bisq-api-node/releases)
 
-Errors reject the returned promise with the original gRPC error. A daemon
-without this RPC returns `UNIMPLEMENTED`. The client never substitutes `sendBtc`
-after any failure. Ordinary `sendBtc` remains unchanged.
+## License
 
-### Clone an open offer (custom daemon)
-
-`bisq.offers.cloneOffer(parameters)` requires a custom daemon implementing
-`Offers.CloneOffer`. Clone one of your node's own open v1 protocol offers:
-
-```js
-const { offer } = await bisq.offers.cloneOffer({ source_offer_id: sourceOfferId })
-
-// Switch to a fixed price with an explicit override.
-const { offer: fixedPriceClone } = await bisq.offers.cloneOffer({
-  source_offer_id: sourceOfferId,
-  use_market_based_price: false,
-  price: '45000', // Fiat price; altcoin offers use a BTC price string.
-  trigger_price: '0',
-})
-```
-
-The clone receives a new ID and reuses the source maker-fee transaction, amount,
-minimum amount and security deposits. BSQ swap offers cannot be cloned.
-Optional overrides are `price`, `use_market_based_price`,
-`market_price_margin_pct`, `trigger_price`, and `payment_account_id`. Omit an
-override to inherit the source value under the daemon's pricing rules; explicit
-`false` and numeric `0` are sent as overrides. Prices and triggers are strings.
-The payment account must be compatible and support the source amount.
-
-A fixed-price clone of a market-priced source requires an explicit `price`.
-A fixed `price` cannot accompany market pricing, and `market_price_margin_pct`
-cannot accompany fixed pricing. Fixed-price clones use a zero trigger.
-Market-priced clones inherit a market-priced source's trigger when omitted;
-otherwise they use zero. Send `trigger_price: '0'` to clear it. The daemon
-validates prices, triggers and market-price availability.
-
-The reply is `{ offer }` with the placed offer's actual activation state and
-trigger price. Errors reject the promise with the original gRPC error, including
-`UNIMPLEMENTED` when the daemon lacks this RPC. The client does not retry cloning
-through `createOffer`.
-
-See [DEVELOPMENT.md](DEVELOPMENT.md) to install the private `custom-api` branch
-from GitHub.
-
-## Requirements for target Bisq API Daemon
-
-* Java JDK 21
-
-* Current Bisq API Daemon installed and running
-
-> Never Run API Daemon and Bisq GUI On Same Host At Same Time.
-> 
-> The API daemon and the GUI share the same default wallet and connection ports. Beyond inevitable failures due to fighting over the wallet and ports, doing so will probably corrupt your wallet. Before starting the API daemon, make sure your GUI is shut down, and vice-versa. Please back up your mainnet wallet early and often with the GUI.
-
-
-### Running Bisq API daemon
-
-Start Bisq API Daemon:
-```shell
-# Shutdown Bisq GUI
-kill -15 $(pgrep Bisq)
-
-# Start Bisq API daemon
-java -jar daemon.jar --apiPort=9998 --apiPassword=becareful
-```
+[MIT](./LICENSE)

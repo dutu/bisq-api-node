@@ -20,7 +20,15 @@ package io.bisq.protobuffer;
 option java_package = "protobuf";
 option java_multiple_files = true;
 
+message OnionAddressProof {
+    int64 timestamp = 1;
+    bytes nonce = 2;
+    bytes signature = 3;
+}
+
 message NetworkEnvelope {
+    // Socket metadata on the dialer's first sender-address claim. Older peers ignore this field.
+    OnionAddressProof onion_address_proof = 64;
     int32 message_version = 1;
     oneof message {
         PreliminaryGetDataRequest preliminary_get_data_request = 2;
@@ -1128,6 +1136,8 @@ message PaymentAccountPayload {
         VerseAccountPayload verse_account_payload = 39;
         BsqSwapAccountPayload bsq_swap_account_payload = 40;
         SbpAccountPayload sbp_account_payload = 41;
+        StableCoinAccountPayload stable_coin_account_payload = 42;
+        CustomPaymentMethodAccountPayload custom_payment_method_account_payload = 43;
     }
     map<string, string> exclude_from_json_data = 15;
 }
@@ -1487,6 +1497,17 @@ message SbpAccountPayload {
     string holder_name = 1;
     string mobile_number = 2;
     string bank_name = 3;
+}
+
+// One message for all stablecoin payment methods. The coin and its network are given by the payment_method_id.
+message StableCoinAccountPayload {
+    string address = 1;
+}
+
+// Both fields are free texts of the account owner
+message CustomPaymentMethodAccountPayload {
+    string payment_method_name = 1;
+    string account_data = 2;
 }
 
 message PersistableEnvelope {
@@ -2023,6 +2044,7 @@ message PreferencesPayload {
     bool tac_accepted_v1_10_1 = 72;
     bool trade_rules_accepted = 73;
     int64 cold_storage_reminder_threshold = 74;
+    double bsq_offer_price_range_factor = 75;
 }
 
 message AutoConfirmSettings {

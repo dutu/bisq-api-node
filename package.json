@@ -1,28 +1,33 @@
 {
   "name": "bisq-api-node",
-  "version": "1.4.1",
-  "description": "Node.js wrapper for local and remote Bisq API endpoints",
-  "main": "./dist/bisq.cjs",
-  "module": "./lib/bisq.mjs",
+  "version": "2.0.0",
+  "description": "Lightweight native ESM client for the Bisq 1 daemon gRPC API.",
+  "type": "module",
+  "sideEffects": false,
+  "types": "./src/index.d.ts",
   "exports": {
     ".": {
-      "import": "./lib/bisq.mjs",
-      "require": "./dist/bisq.cjs"
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
     }
   },
   "engines": {
-    "node": ">=22"
+    "node": ">=22.13.0"
   },
   "scripts": {
-    "build": "node dev/build-cjs.mjs",
-    "prepare": "npm run build",
-    "prepack": "npm run build",
-    "test": "node --test test/*.test.mjs"
+    "generate:types": "node scripts/generate-types.js",
+    "test": "node --test \"test/unit/*.test.js\"",
+    "test:integration": "node --test --test-timeout=60000 \"test/integration/*.test.js\"",
+    "test:types": "node scripts/generate-types.js --check && tsc -p test/types/tsconfig.json && tsc -p test/types/tsconfig.json --module ESNext --moduleResolution Bundler",
+    "test:package": "node --test test/package/packed-install.test.js"
   },
   "files": [
-    "lib/",
-    "dist/",
-    "proto/"
+    "src/",
+    "proto/",
+    "ADVANCED_USAGE.md",
+    "CUSTOM_RPC.md",
+    "DEVELOPMENT.md",
+    "TYPESCRIPT.md"
   ],
   "repository": {
     "type": "git",
@@ -46,17 +51,13 @@
     "url": "https://github.com/dutu/bisq-api-node/issues"
   },
   "homepage": "https://github.com/dutu/bisq-api-node",
-  "packageManager": "yarn@4.18.0",
   "dependencies": {
     "@grpc/grpc-js": "^1.14.5",
     "@grpc/proto-loader": "^0.8.1"
   },
   "devDependencies": {
-    "@babel/cli": "^7.29.7",
-    "@babel/core": "^7.29.7",
-    "@babel/preset-env": "^7.29.7",
-    "@babel/register": "^7.29.7",
-    "babel-plugin-add-module-exports": "^1.0.4",
-    "protobufjs": "^7.6.6"
+    "@types/node": "^22.20.8",
+    "protobufjs": "^7.6.6",
+    "typescript": "^5.9.3"
   }
 }

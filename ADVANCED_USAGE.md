@@ -118,26 +118,10 @@ Responses retain these loader settings:
 * `bytes` fields decode as Node.js `Buffer` values, which are `Uint8Array`
   instances. The bundled declarations type them as `Uint8Array`.
 
-BTC amounts, satoshi values and offer payload hashes must be taken from a fresh
-offer record. An offer ID alone does not identify the offer on Bisq v1.10.13.
+## Official API reference
 
-## Version-specific API compatibility
-
-The official definitions are pinned to Bisq v1.10.13. Every one of its 72 RPC
-methods is exposed.
-
-* `Trades.TakeOfferByHash` was added for v1.10.13. An older daemon answers
-  `UNIMPLEMENTED`. Upgrade the daemon and client together when taking offers.
-* `Trades.TakeOffer` is deprecated in v1.10.13 and rejects ID-only takes. It
-  remains exposed for older daemons.
-* `offer_payload_hash` was added to offer lookup, offer category requests,
-  `OfferInfo` and take-offer requests. Older daemons ignore some unknown
-  protobuf fields, so callers that require exact-offer selection must verify the
-  returned offer hash themselves.
-* The bundled `CloneOffer` and `SendBtcFromAddresses` extensions require a
-  matching custom daemon and return `UNIMPLEMENTED` on an official release. See
-  [CUSTOM_RPC.md](CUSTOM_RPC.md).
-
-Do not silently retry a state-changing method against a different RPC. In
-particular, a failed `takeOfferByHash()` does not imply that `takeOffer()` is
-safe or equivalent.
+The bundled official methods and protobuf schemas use Bisq v1.10.13 as their
+reference API version. Daemon-specific behavior and operation requirements are
+defined by the [official Bisq API documentation](https://bisq-network.github.io/slate/)
+and [Bisq v1.10.13 release notes](https://github.com/bisq-network/bisq/releases/tag/v1.10.13).
+This package does not add Bisq business rules or daemon compatibility routing.

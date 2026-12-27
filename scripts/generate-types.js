@@ -145,8 +145,8 @@ export async function generateDeclarations() {
   for (const service of services) {
     const interfaceName = `${service.name}Service`
     const methods = service.methodsArray.flatMap((method) => {
-      const deprecated = method.name === 'TakeOffer'
-        ? ['  /** @deprecated Use takeOfferByHash with the offer_payload_hash. */']
+      const deprecated = method.options?.deprecated === true
+        ? ['  /** @deprecated */']
         : []
       const requestType = names.get(method.resolvedRequestType.fullName)
       const responseType = names.get(method.resolvedResponseType.fullName)

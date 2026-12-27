@@ -57,7 +57,7 @@ export interface ShutdownServerService {
 export interface TradesService {
   getTrade(parameters?: GetTradeRequest): Promise<GetTradeReply>
   getTrades(parameters?: GetTradesRequest): Promise<GetTradesReply>
-  /** @deprecated Use takeOfferByHash with the offer_payload_hash. */
+  /** @deprecated */
   takeOffer(parameters?: TakeOfferRequest): Promise<TakeOfferReply>
   takeOfferByHash(parameters?: TakeOfferRequest): Promise<TakeOfferReply>
   confirmPaymentStarted(parameters?: ConfirmPaymentStartedRequest): Promise<ConfirmPaymentStartedReply>

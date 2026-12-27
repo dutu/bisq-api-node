@@ -2,14 +2,15 @@
 
 [![Tests](https://github.com/dutu/bisq-api-node/actions/workflows/nodejs-ci.yml/badge.svg)](https://github.com/dutu/bisq-api-node/actions/workflows/nodejs-ci.yml)
 
-**bisq-api-node** is a lightweight Node.js client for the Bisq 1 daemon gRPC API.
-It exposes the daemon's methods through ten service objects while keeping gRPC
-status codes, metadata and protobuf serialization intact.
+**bisq-api-node** is a thin Node.js transport wrapper around the official Bisq 1
+daemon gRPC API. Each exposed method invokes the corresponding upstream RPC,
+forwards protobuf request fields, and returns the decoded response or native
+gRPC error unchanged.
 
 The [Bisq 2 API](https://bisq.wiki/Bisq_2) and the Bisq 1 bridge services are
-outside the scope of this module. This client validates top-level protobuf field
-names and forwards RPC parameters; it does not reproduce Bisq trading or wallet
-business logic.
+outside the scope of this module. The package does not implement Bisq-specific
+business logic, parameter requirements, operation availability or daemon
+compatibility policies.
 
 ## Contents
 
@@ -20,7 +21,6 @@ business logic.
 * [Constructor configuration](#constructor-configuration)
 * [Public API](#public-api)
 * [Errors and connection cleanup](#errors-and-connection-cleanup)
-* [TakeOffer migration](#takeoffer-migration)
 * [Documentation](#documentation)
 * [License](#license)
 
@@ -30,9 +30,10 @@ Node.js 22.13.0 or later is required. The package uses native ES modules, has no
 build or install hook, and has only two runtime dependencies: `@grpc/grpc-js` and
 `@grpc/proto-loader`.
 
-The bundled official RPC definitions and protobuf schemas are from Bisq
-`v1.10.13`. Some individual methods work against older or newer daemons; see
-[version-specific compatibility](ADVANCED_USAGE.md#version-specific-api-compatibility).
+Bisq `v1.10.13` is the reference API version for the bundled official RPC
+definitions and protobuf schemas. Daemon-specific behavior and requirements are
+defined by the [official Bisq API documentation](https://bisq-network.github.io/slate/)
+and [Bisq v1.10.13 release notes](https://github.com/bisq-network/bisq/releases/tag/v1.10.13).
 
 ## Installation
 
@@ -132,7 +133,8 @@ sent. The method returns a `Promise` for the unmodified daemon response.
 
 ### `bisq.trades`
 
-`getTrade`, `getTrades`, `takeOfferByHash`, `takeOffer`,
+`getTrade`, `getTrades`, `takeOffer` (deprecated upstream in Bisq v1.10.13),
+`takeOfferByHash`,
 `confirmPaymentStarted`, `confirmPaymentStartedXmr`, `confirmPaymentReceived`,
 `closeTrade`, `failTrade`, `unFailTrade`, `withdrawFunds`
 
@@ -158,9 +160,11 @@ sent. The method returns a `Promise` for the unmodified daemon response.
 `createConfiscateBondProposal`, `createGenericProposal`,
 `createRemoveAssetProposal`, `setVote`, `publishBlindVote`, `getRawTransaction`
 
-All 72 official methods in Bisq v1.10.13 are covered. The private `CloneOffer`
-and `SendBtcFromAddresses` daemon extensions are documented separately in
-[CUSTOM_RPC.md](CUSTOM_RPC.md); an official daemon returns `UNIMPLEMENTED`.
+All 72 official methods in Bisq v1.10.13 are covered under their original names,
+and each wrapper method invokes its corresponding RPC directly. The private
+`CloneOffer` and `SendBtcFromAddresses` daemon extensions are documented
+separately in [CUSTOM_RPC.md](CUSTOM_RPC.md); an official daemon returns
+`UNIMPLEMENTED`.
 
 ## Errors and connection cleanup
 
@@ -173,38 +177,6 @@ that change offers, trades or wallets.
 is idempotent. RPC calls made after `close()` reject even if no client had yet
 been created. The client creates each service client lazily and reuses it for
 subsequent calls.
-
-## TakeOffer migration
-
-Bisq v1.10.13 marks `Trades.TakeOffer`, exposed as
-`bisq.trades.takeOffer(parameters)`, as deprecated. The daemon rejects an
-ID-only take with `FAILED_PRECONDITION`. Select an offer and pass both its ID
-and payload hash to `bisq.trades.takeOfferByHash(parameters)`:
-
-```js
-const { offers } = await bisq.offers.getOffers({
-  direction: 'buy',
-  currency_code: 'EUR'
-})
-const offer = offers.find((candidate) => {
-  return candidate.id === offerId
-    && candidate.offer_payload_hash === offerHash
-})
-
-if (!offer) {
-  throw new Error('Offer is no longer available')
-}
-
-await bisq.trades.takeOfferByHash({
-  offer_id: offer.id,
-  offer_payload_hash: offer.offer_payload_hash,
-  payment_account_id: paymentAccountId,
-  taker_fee_currency_code: 'BSQ'
-})
-```
-
-`takeOffer()` remains for compatibility with older daemons. The client never
-falls back between the two methods.
 
 ## Documentation
 

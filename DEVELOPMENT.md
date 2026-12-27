@@ -69,7 +69,7 @@ The source revision and local extensions are recorded in
 5. Run `npm run generate:types` and review the generated diff, including the
    AGPL SPDX identifier and Bisq attribution at the top of `src/index.d.ts`.
    Update the official method inventory in `test/unit/rpc-coverage.test.js`.
-6. Update compatibility and migration documentation, then run all checks.
+6. Update affected API reference documentation, then run all checks.
 
 All definitions must come from the same upstream commit. Do not mix protobuf
 files from different tags. The two local extensions currently kept on top of the
@@ -84,8 +84,8 @@ descriptors and their lower-camel wrappers on `Bisq`. It separately verifies the
 two local extensions.
 
 `test/unit/take-offer-by-hash.test.js` verifies the official field numbers for
-`offer_payload_hash`, the lazy call target and the absence of fallback to
-`TakeOffer`.
+`offer_payload_hash`, direct routing for both take-offer methods, response
+decoding and native gRPC error propagation.
 
 ## Type and package verification
 

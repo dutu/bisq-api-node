@@ -78,12 +78,12 @@ test('offer_payload_hash fields retain the official Bisq v1.10.13 wire definitio
   assert.deepEqual(trades.TakeOfferByHash.responseType.type, trades.TakeOffer.responseType.type)
 })
 
-test('takeOfferByHash forwards the payload hash and metadata without calling TakeOffer', async (t) => {
-  let legacyCalls = 0
+test('takeOfferByHash invokes the official TakeOfferByHash RPC directly', async (t) => {
+  let takeOfferCalls = 0
   const received = []
   const bisq = await tradesServer(t, {
     TakeOffer: (call, callback) => {
-      legacyCalls++
+      takeOfferCalls++
       callback(null, reply)
     },
     TakeOfferByHash: (call, callback) => {
@@ -105,14 +105,14 @@ test('takeOfferByHash forwards the payload hash and metadata without calling Tak
     request: parameters,
     password: ['fixture-password'],
   }])
-  assert.equal(legacyCalls, 0)
+  assert.equal(takeOfferCalls, 0)
 })
 
-test('takeOfferByHash propagates daemon errors without falling back to TakeOffer', async (t) => {
-  let legacyCalls = 0
+test('takeOfferByHash propagates native gRPC errors without another RPC call', async (t) => {
+  let takeOfferCalls = 0
   const bisq = await tradesServer(t, {
     TakeOffer: (call, callback) => {
-      legacyCalls++
+      takeOfferCalls++
       callback(null, reply)
     },
     TakeOfferByHash: (call, callback) => {
@@ -127,15 +127,15 @@ test('takeOfferByHash propagates daemon errors without falling back to TakeOffer
     code: grpc.status.FAILED_PRECONDITION,
     details: 'fixture payload mismatch',
   })
-  assert.equal(legacyCalls, 0)
+  assert.equal(takeOfferCalls, 0)
 })
 
-test('takeOffer remains available for older daemons', async (t) => {
+test('takeOffer invokes the official TakeOffer RPC directly', async (t) => {
   let byHashCalls = 0
-  let legacyCalls = 0
+  let takeOfferCalls = 0
   const bisq = await tradesServer(t, {
     TakeOffer: (call, callback) => {
-      legacyCalls++
+      takeOfferCalls++
       callback(null, reply)
     },
     TakeOfferByHash: (call, callback) => {
@@ -147,6 +147,6 @@ test('takeOffer remains available for older daemons', async (t) => {
   const result = await bisq.trades.takeOffer(parameters)
 
   assert.equal(result.trade.trade_id, reply.trade.trade_id)
-  assert.equal(legacyCalls, 1)
+  assert.equal(takeOfferCalls, 1)
   assert.equal(byHashCalls, 0)
 })

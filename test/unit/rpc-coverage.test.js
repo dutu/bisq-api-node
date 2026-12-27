@@ -91,6 +91,11 @@ const officialMethods = {
   ],
 }
 
+const localMethods = {
+  Offers: ['CloneOffer'],
+  Wallets: ['SendBtcFromAddresses'],
+}
+
 const lowerFirst = (value) => value.charAt(0).toLowerCase() + value.slice(1)
 const packageDefinition = grpc.loadPackageDefinition(loadSync(
   fileURLToPath(new URL('../../proto/grpc_services.proto', import.meta.url)),
@@ -117,6 +122,15 @@ test('all 72 official Bisq v1.10.13 RPC methods are defined and exposed', () => 
   for (const [serviceName, methods] of Object.entries(officialMethods)) {
     const service = packageDefinition[serviceName].service
     const serviceApi = bisq[lowerFirst(serviceName)]
+    const descriptorMethods = Object.keys(service)
+      .filter((methodName) => !localMethods[serviceName]?.includes(methodName))
+      .sort()
+
+    assert.deepEqual(
+      descriptorMethods,
+      [...methods].sort(),
+      `${serviceName} must match the complete official method inventory`,
+    )
 
     for (const methodName of methods) {
       count++

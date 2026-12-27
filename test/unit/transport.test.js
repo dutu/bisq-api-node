@@ -105,6 +105,42 @@ test('native gRPC status, details and metadata are preserved without retrying', 
   bisq.close()
 })
 
+test('decoded responses and native gRPC errors are returned unchanged', async () => {
+  const response = { nested: { value: 'unchanged' }, values: [1, 2, 3] }
+  const error = Object.assign(new Error('native gRPC failure'), {
+    code: grpc.status.ABORTED,
+    details: 'fixture failure',
+  })
+  const transport = new GrpcTransport({
+    definition: {
+      First: {
+        service: {
+          Echo: { requestType: { type: { field: [{ name: 'fail' }] } } },
+        },
+      },
+    },
+    target: 'unused',
+    metadata: new grpc.Metadata(),
+    timeout: 1000,
+    clientFactory: () => ({
+      Echo(parameters, metadata, options, callback) {
+        if (parameters.fail) {
+          callback(error)
+        } else {
+          callback(null, response)
+        }
+      },
+      close() {},
+    }),
+  })
+
+  assert.equal(await transport.call('First', 'Echo', {}), response)
+  await assert.rejects(
+    transport.call('First', 'Echo', { fail: true }),
+    (actual) => actual === error,
+  )
+})
+
 test('clients are created lazily, reused per service and all are closed idempotently', async () => {
   const request = {
     field: [{ name: 'value' }],

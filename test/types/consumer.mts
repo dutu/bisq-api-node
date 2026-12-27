@@ -60,7 +60,7 @@ const nullableTakeReply: TakeOfferReply = {
   failure_reason: null,
 }
 
-const legacyReply: TakeOfferReply = await trades.takeOffer(takeRequest)
+const directTakeReply: TakeOfferReply = await trades.takeOffer(takeRequest)
 const version = await client.getVersion.getVersion()
 const network = await client.wallets.getNetwork()
 client.close()
@@ -101,7 +101,7 @@ void [
   tradeAmount,
   nullableOfferReply,
   nullableTakeReply,
-  legacyReply,
+  directTakeReply,
   version.version,
   network.network,
   disputeAgents,

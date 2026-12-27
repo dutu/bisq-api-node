@@ -66,11 +66,13 @@ The following additional methods require a modified Bisq daemon:
 - `bisq.offers.cloneOffer({ source_offer_id, price, use_market_based_price, market_price_margin_pct, trigger_price, payment_account_id })`
 - `bisq.wallets.sendBtcFromAddresses({ address, amount, tx_fee_rate, memo, source_addresses })`
 
-## Errors and connection cleanup
-
-Invalid parameter objects and unknown top-level fields throw synchronously. RPC failures reject with the native gRPC error. The wrapper does not implement retries.
+## Connection cleanup
 
 Call `bisq.close()` when the client is no longer needed. A closed client cannot be reused.
+
+## Error handling
+
+Invalid parameter objects and unknown top-level fields throw synchronously. RPC failures reject with the native gRPC error. The wrapper does not implement retries.
 
 ## TypeScript
 

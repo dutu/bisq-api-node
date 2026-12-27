@@ -2,38 +2,12 @@
 
 [![Tests](https://github.com/dutu/bisq-api-node/actions/workflows/nodejs-ci.yml/badge.svg)](https://github.com/dutu/bisq-api-node/actions/workflows/nodejs-ci.yml)
 
-**bisq-api-node** is a thin Node.js transport wrapper around the official Bisq 1
-daemon gRPC API. Each exposed method invokes the corresponding upstream RPC,
-forwards protobuf request fields, and returns the decoded response or native
-gRPC error unchanged.
-
-The [Bisq 2 API](https://bisq.wiki/Bisq_2) and the Bisq 1 bridge services are
-outside the scope of this module. The package does not implement Bisq-specific
-business logic, parameter requirements, operation availability or daemon
-compatibility policies.
-
-## Contents
-
-* [Requirements](#requirements)
-* [Installation](#installation)
-* [Upgrading from 1.x](#upgrading-from-1x)
-* [Quick start](#quick-start)
-* [Constructor configuration](#constructor-configuration)
-* [Public API](#public-api)
-* [Errors and connection cleanup](#errors-and-connection-cleanup)
-* [Documentation](#documentation)
-* [License](#license)
+**bisq-api-node** is a lightweight Node.js wrapper for the [Bisq gRPC API](https://bisq-network.github.io/slate/), based on Bisq `v1.10.13`.
 
 ## Requirements
 
-Node.js 22.13.0 or later is required. The package uses native ES modules, has no
-build or install hook, and has only two runtime dependencies: `@grpc/grpc-js` and
-`@grpc/proto-loader`.
-
-Bisq `v1.10.13` is the reference API version for the bundled official RPC
-definitions and protobuf schemas. Daemon-specific behavior and requirements are
-defined by the [official Bisq API documentation](https://bisq-network.github.io/slate/)
-and [Bisq v1.10.13 release notes](https://github.com/bisq-network/bisq/releases/tag/v1.10.13).
+- Node.js 22.13.0 or later.
+- A running Bisq daemon with an API password configured.
 
 ## Installation
 
@@ -41,31 +15,11 @@ and [Bisq v1.10.13 release notes](https://github.com/bisq-network/bisq/releases/
 npm install bisq-api-node
 ```
 
-An immutable GitHub branch or commit can also be installed directly. No build
-step runs during installation:
+### Upgrading from 1.x
 
-```sh
-npm install github:dutu/bisq-api-node#<branch-or-commit>
-```
+Version 2 uses native ES modules. CommonJS users must access the named export (`require('bisq-api-node').Bisq`) instead of requiring the constructor directly.
 
-For ES module imports, use a `.mjs` file or set `"type": "module"` in your package.
-
-## Upgrading from 1.x
-
-Version 2 raises the minimum Node.js version to 22.13.0 and ships native ES
-modules. In 1.x, `require('bisq-api-node')` returned the constructor directly.
-In 2.x, destructure `Bisq` from the module namespace in CommonJS code.
-
-```js
-const { Bisq } = require('bisq-api-node')
-```
-
-In ES module code, use `import Bisq from 'bisq-api-node'`.
-
-## Quick start
-
-Start a Bisq 1 daemon with a non-empty `--apiPassword`, then create one `Bisq`
-client. The default export and named export are the same class.
+## Usage
 
 ```js
 import Bisq from 'bisq-api-node'
@@ -77,120 +31,58 @@ const bisq = new Bisq({
 
 try {
   const version = await bisq.getVersion.getVersion()
-  const network = await bisq.wallets.getNetwork()
-  console.log(version, network)
+  console.log(version)
 } finally {
   bisq.close()
 }
 ```
 
-## Constructor configuration
+The `Bisq` class is available as both a default and a named export.
 
-`new Bisq(options)` accepts one object:
+## Constructor
+
+`new Bisq(options)`
 
 | Option | Type | Default | Description |
 | --- | --- | --- | --- |
-| `ipAddress` | string | Required | gRPC daemon target in `host:port` form. The existing name is retained for compatibility. |
-| `password` | string | Required | Daemon API password, sent as `password` gRPC metadata on each call. |
-| `timeout` | number | `10000` | Positive request deadline in milliseconds. |
+| `ipAddress` | string | Required | Bisq daemon address (`host:port`). |
+| `password` | string | Required | Bisq daemon API password. |
+| `timeout` | number | `10000` | Positive request timeout in milliseconds. |
 
-The constructor performs no network I/O and emits no logs. Settings are fixed
-for the lifetime of the client.
+The gRPC connection is unencrypted. Use a local connection or a protected tunnel.
 
 ## Public API
 
-Each RPC method accepts an optional parameter object whose top-level keys must be
-the protobuf field names. Unknown keys throw synchronously before a request is
-sent. The method returns a `Promise` for the unmodified daemon response.
+The module exposes all 72 official RPC methods. See the [official Bisq API documentation](https://bisq-network.github.io/slate/) for available methods, parameters and responses.
 
-### `bisq.disputeAgents`
+Service and method names match the Bisq RPC names, with their first letter converted to lowercase. For example, `Price.GetMarketPrice` becomes `bisq.price.getMarketPrice`.
 
-`registerDisputeAgent`
+Methods accept an optional object containing the original protobuf request field names (snake_case) and return a Promise with the decoded gRPC response, without additional processing. Protobuf 64-bit integers and enum values are represented as strings.
 
-### `bisq.help`
+### Custom RPC methods
 
-`getMethodHelp`
+The following additional methods require a modified Bisq daemon:
 
-### `bisq.offers`
-
-`getOfferCategory`, `getBsqSwapOffer`, `getOffer`, `getMyBsqSwapOffer`,
-`getBsqSwapOffers`, `getOffers`, `getMyBsqSwapOffers`, `getMyOffers`,
-`createBsqSwapOffer`, `createOffer`, `cloneOffer`, `editOffer`, `cancelOffer`
-
-### `bisq.paymentAccounts`
-
-`createPaymentAccount`, `getPaymentAccounts`, `getPaymentMethods`,
-`getPaymentAccountForm`, `createCryptoCurrencyPaymentAccount`,
-`getCryptoCurrencyPaymentMethods`
-
-### `bisq.price`
-
-`getMarketPrice`, `getAverageBsqTradePrice`
-
-### `bisq.shutdownServer`
-
-`stop`
-
-### `bisq.trades`
-
-`getTrade`, `getTrades`, `takeOffer` (deprecated upstream in Bisq v1.10.13),
-`takeOfferByHash`,
-`confirmPaymentStarted`, `confirmPaymentStartedXmr`, `confirmPaymentReceived`,
-`closeTrade`, `failTrade`, `unFailTrade`, `withdrawFunds`
-
-### `bisq.wallets`
-
-`getNetwork`, `getDaoStatus`, `getWalletSyncStatus`, `getBalances`,
-`getAddressBalance`, `getUnusedBsqAddress`, `sendBsq`, `sendBtc`,
-`sendBtcFromAddresses`, `verifyBsqSentToAddress`, `getTxFeeRate`,
-`setTxFeeRatePreference`, `unsetTxFeeRatePreference`, `getTransactions`,
-`getTransaction`, `getFundingAddresses`, `setWalletPassword`,
-`removeWalletPassword`, `lockWallet`, `unlockWallet`
-
-### `bisq.getVersion`
-
-`getVersion`
-
-### `bisq.dao`
-
-`getCycleInfo`, `getCycles`, `getProposals`, `getBallots`, `getMyVotes`,
-`getVoteResults`, `getBondedRoles`, `getDaoParamValue`,
-`createCompensationProposal`, `createReimbursementProposal`,
-`createChangeParamProposal`, `createBondedRoleProposal`,
-`createConfiscateBondProposal`, `createGenericProposal`,
-`createRemoveAssetProposal`, `setVote`, `publishBlindVote`, `getRawTransaction`
-
-All 72 official methods in Bisq v1.10.13 are covered under their original names,
-and each wrapper method invokes its corresponding RPC directly. The private
-`CloneOffer` and `SendBtcFromAddresses` daemon extensions are documented
-separately in [CUSTOM_RPC.md](CUSTOM_RPC.md); an official daemon returns
-`UNIMPLEMENTED`.
+- `bisq.offers.cloneOffer({ source_offer_id, price, use_market_based_price, market_price_margin_pct, trigger_price, payment_account_id })`
+- `bisq.wallets.sendBtcFromAddresses({ address, amount, tx_fee_rate, memo, source_addresses })`
 
 ## Errors and connection cleanup
 
-Parameter validation throws synchronously. Network and daemon failures reject
-with the native `@grpc/grpc-js` error, preserving properties such as `code`,
-`details` and `metadata`. The client does not retry, including for operations
-that change offers, trades or wallets.
+Invalid parameter objects and unknown top-level fields throw synchronously. RPC failures reject with the native gRPC error. The wrapper does not implement retries.
 
-`bisq.close()` synchronously closes every instantiated gRPC service client and
-is idempotent. RPC calls made after `close()` reject even if no client had yet
-been created. The client creates each service client lazily and reuses it for
-subsequent calls.
+Call `bisq.close()` when the client is no longer needed. A closed client cannot be reused.
 
-## Documentation
+## TypeScript
 
-* [Advanced usage](ADVANCED_USAGE.md)
-* [TypeScript](TYPESCRIPT.md)
-* [Custom daemon RPC extensions](CUSTOM_RPC.md)
-* [Development and testing](DEVELOPMENT.md)
-* [Bisq v1.10.13 protobuf provenance](proto/README.md)
-* [GitHub Releases](https://github.com/dutu/bisq-api-node/releases)
+TypeScript declarations are included in the package, providing types for RPC requests and responses.
+
+## Development
+
+See [DEVELOPMENT.md](https://github.com/dutu/bisq-api-node/blob/master/DEVELOPMENT.md).
 
 ## License
 
-The original JavaScript implementation, development scripts, tests, and
-original documentation are licensed under [MIT](LICENSES/MIT.txt). The bundled
-Bisq protobuf definitions and the TypeScript declarations generated from them
-are licensed under [AGPL-3.0-or-later](LICENSES/AGPL-3.0-or-later.txt).
-The npm package includes both license texts and a [component notice](LICENSE).
+- JavaScript implementation, development scripts, tests and documentation: [MIT](LICENSES/MIT.txt).
+- Bundled Bisq protobuf definitions and generated TypeScript declarations: [AGPL-3.0-or-later](LICENSES/AGPL-3.0-or-later.txt).
+
+See [LICENSE](LICENSE) and [protobuf provenance](proto/README.md).

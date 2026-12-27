@@ -1,7 +1,7 @@
 {
   "name": "bisq-api-node",
   "version": "2.0.0",
-  "description": "Lightweight native ESM client for the Bisq 1 daemon gRPC API.",
+  "description": "Lightweight Node.js wrapper for the Bisq daemon gRPC API",
   "type": "module",
   "sideEffects": false,
   "types": "./src/index.d.ts",
@@ -26,10 +26,7 @@
     "proto/",
     "scripts/generate-types.js",
     "LICENSES/",
-    "ADVANCED_USAGE.md",
-    "CUSTOM_RPC.md",
-    "DEVELOPMENT.md",
-    "TYPESCRIPT.md"
+    "DEVELOPMENT.md"
   ],
   "repository": {
     "type": "git",

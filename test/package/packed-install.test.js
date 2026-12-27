@@ -32,14 +32,11 @@ test('the packed package installs and runs as native ESM without build artifacts
   ], root))
   const names = files.map(({ path: filePath }) => filePath)
   const allowed = new Set([
-    'ADVANCED_USAGE.md',
-    'CUSTOM_RPC.md',
     'DEVELOPMENT.md',
     'LICENSE',
     'LICENSES/AGPL-3.0-or-later.txt',
     'LICENSES/MIT.txt',
     'README.md',
-    'TYPESCRIPT.md',
     'package.json',
     'proto/README.md',
     'proto/grpc.proto',

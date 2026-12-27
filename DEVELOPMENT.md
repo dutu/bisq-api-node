@@ -93,7 +93,7 @@ two local extensions.
 then compiles the consumer with NodeNext and bundler module resolution.
 
 `npm run test:package` packs the package, verifies the explicit publication
-allowlist, and checks native ESM imports, protobuf loading, and
+allowlist, and checks native ESM and CommonJS imports, protobuf loading, and
 declarations in a clean npm consumer. It also checks that the tarball contains
 the root license notice, both license texts, and the inputs for regenerating
 declarations.

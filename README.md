@@ -15,6 +15,7 @@ business logic.
 
 * [Requirements](#requirements)
 * [Installation](#installation)
+* [Upgrading from 1.x](#upgrading-from-1x)
 * [Quick start](#quick-start)
 * [Constructor configuration](#constructor-configuration)
 * [Public API](#public-api)
@@ -46,8 +47,19 @@ step runs during installation:
 npm install github:dutu/bisq-api-node#<branch-or-commit>
 ```
 
-Use a `.mjs` file or set `"type": "module"` in the consuming package. CommonJS
-distributions and Babel build artifacts are not published.
+For ES module imports, use a `.mjs` file or set `"type": "module"` in your package.
+
+## Upgrading from 1.x
+
+Version 2 raises the minimum Node.js version to 22.13.0 and ships native ES
+modules. In 1.x, `require('bisq-api-node')` returned the constructor directly.
+In 2.x, destructure `Bisq` from the module namespace in CommonJS code.
+
+```js
+const { Bisq } = require('bisq-api-node')
+```
+
+In ES module code, use `import Bisq from 'bisq-api-node'`.
 
 ## Quick start
 

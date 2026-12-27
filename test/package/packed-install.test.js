@@ -100,9 +100,12 @@ test('the packed package installs and runs as native ESM without build artifacts
 
   execFileSync(process.execPath, ['--input-type=module', '--eval', `
     import assert from 'node:assert/strict'
+    import { createRequire } from 'node:module'
     import BisqDefault, { Bisq } from 'bisq-api-node'
 
     assert.equal(BisqDefault, Bisq)
+    const require = createRequire(import.meta.url)
+    assert.equal(require('bisq-api-node').Bisq, Bisq)
     const client = new Bisq({ ipAddress: '127.0.0.1:1', password: 'fixture-password' })
     assert.equal(typeof client.offers.getOffers, 'function')
     assert.equal(typeof client.offers.cloneOffer, 'function')

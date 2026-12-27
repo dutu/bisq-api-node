@@ -113,8 +113,8 @@ Responses retain these loader settings:
 * Protobuf enums are their string names, such as `FAILED_PRECONDITION` fields or
   `BSQ_SWAP`, rather than numeric enum values.
 * Default scalar values and empty repeated fields are populated where the
-  schema permits; message and oneof fields may be absent according to the
-  response and `oneofs: true`.
+  schema permits. Absent singular message fields decode as `null` outside
+  a `oneof`. Unset `oneof` fields are omitted.
 * `bytes` fields decode as Node.js `Buffer` values, which are `Uint8Array`
   instances. The bundled declarations type them as `Uint8Array`.
 

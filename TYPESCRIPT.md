@@ -50,10 +50,12 @@ const tradeResult: TakeOfferReply =
   await client.trades.takeOfferByHash(request)
 ```
 
-Property names use snake_case exactly as protobuf sends them. Fields are
-optional because a caller may omit wire defaults and because message fields may
-be absent. Protobuf `int64` and `uint64` fields are always typed as `string`;
-enum fields are unions of their protobuf names.
+Property names use snake_case exactly as protobuf sends them. Requests can omit
+fields to use wire defaults. In decoded responses, an absent singular message
+field outside a `oneof` has the value `null`. For example, a successful
+`takeOfferByHash()` reply has a `trade` and a `null` `failure_reason`.
+Protobuf `int64` and `uint64` fields are typed as `string`. Enum fields are unions
+of their protobuf names.
 
 The declarations are generated from `proto/grpc_services.proto` and its imports.
 Do not edit `src/index.d.ts` directly.

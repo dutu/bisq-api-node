@@ -146,11 +146,11 @@ export interface GetOfferRequest {
 }
 
 export interface GetBsqSwapOfferReply {
-  bsq_swap_offer?: OfferInfo | undefined
+  bsq_swap_offer?: OfferInfo | null | undefined
 }
 
 export interface GetOfferReply {
-  offer?: OfferInfo | undefined
+  offer?: OfferInfo | null | undefined
 }
 
 export interface GetMyOfferRequest {
@@ -158,7 +158,7 @@ export interface GetMyOfferRequest {
 }
 
 export interface GetMyBsqSwapOfferReply {
-  bsq_swap_offer?: OfferInfo | undefined
+  bsq_swap_offer?: OfferInfo | null | undefined
 }
 
 export interface GetBsqSwapOffersRequest {
@@ -199,7 +199,7 @@ export interface CreateBsqSwapOfferRequest {
 }
 
 export interface CreateBsqSwapOfferReply {
-  bsq_swap_offer?: OfferInfo | undefined
+  bsq_swap_offer?: OfferInfo | null | undefined
 }
 
 export interface CreateOfferRequest {
@@ -217,7 +217,7 @@ export interface CreateOfferRequest {
 }
 
 export interface CreateOfferReply {
-  offer?: OfferInfo | undefined
+  offer?: OfferInfo | null | undefined
 }
 
 export interface CloneOfferRequest {
@@ -230,7 +230,7 @@ export interface CloneOfferRequest {
 }
 
 export interface CloneOfferReply {
-  offer?: OfferInfo | undefined
+  offer?: OfferInfo | null | undefined
 }
 
 export interface EditOfferRequest {
@@ -258,7 +258,7 @@ export interface CreatePaymentAccountRequest {
 }
 
 export interface CreatePaymentAccountReply {
-  payment_account?: PaymentAccount | undefined
+  payment_account?: PaymentAccount | null | undefined
 }
 
 export interface GetPaymentAccountsRequest {
@@ -291,7 +291,7 @@ export interface CreateCryptoCurrencyPaymentAccountRequest {
 }
 
 export interface CreateCryptoCurrencyPaymentAccountReply {
-  payment_account?: PaymentAccount | undefined
+  payment_account?: PaymentAccount | null | undefined
 }
 
 export interface GetCryptoCurrencyPaymentMethodsRequest {
@@ -314,7 +314,7 @@ export interface GetAverageBsqTradePriceRequest {
 }
 
 export interface GetAverageBsqTradePriceReply {
-  price?: AverageBsqTradePrice | undefined
+  price?: AverageBsqTradePrice | null | undefined
 }
 
 export interface StopRequest {
@@ -328,7 +328,7 @@ export interface GetTradeRequest {
 }
 
 export interface GetTradeReply {
-  trade?: TradeInfo | undefined
+  trade?: TradeInfo | null | undefined
 }
 
 export interface GetTradesRequest {
@@ -348,8 +348,8 @@ export interface TakeOfferRequest {
 }
 
 export interface TakeOfferReply {
-  trade?: TradeInfo | undefined
-  failure_reason?: AvailabilityResultWithDescription | undefined
+  trade?: TradeInfo | null | undefined
+  failure_reason?: AvailabilityResultWithDescription | null | undefined
 }
 
 export interface ConfirmPaymentStartedRequest {
@@ -429,7 +429,7 @@ export interface GetBalancesRequest {
 }
 
 export interface GetBalancesReply {
-  balances?: BalancesInfo | undefined
+  balances?: BalancesInfo | null | undefined
 }
 
 export interface GetAddressBalanceRequest {
@@ -437,7 +437,7 @@ export interface GetAddressBalanceRequest {
 }
 
 export interface GetAddressBalanceReply {
-  address_balance_info?: AddressBalanceInfo | undefined
+  address_balance_info?: AddressBalanceInfo | null | undefined
 }
 
 export interface GetUnusedBsqAddressRequest {
@@ -454,7 +454,7 @@ export interface SendBsqRequest {
 }
 
 export interface SendBsqReply {
-  tx_info?: TxInfo | undefined
+  tx_info?: TxInfo | null | undefined
 }
 
 export interface SendBtcRequest {
@@ -465,7 +465,7 @@ export interface SendBtcRequest {
 }
 
 export interface SendBtcReply {
-  tx_info?: TxInfo | undefined
+  tx_info?: TxInfo | null | undefined
 }
 
 export interface SendBtcFromAddressesRequest {
@@ -489,7 +489,7 @@ export interface GetTxFeeRateRequest {
 }
 
 export interface GetTxFeeRateReply {
-  tx_fee_rate_info?: TxFeeRateInfo | undefined
+  tx_fee_rate_info?: TxFeeRateInfo | null | undefined
 }
 
 export interface SetTxFeeRatePreferenceRequest {
@@ -497,14 +497,14 @@ export interface SetTxFeeRatePreferenceRequest {
 }
 
 export interface SetTxFeeRatePreferenceReply {
-  tx_fee_rate_info?: TxFeeRateInfo | undefined
+  tx_fee_rate_info?: TxFeeRateInfo | null | undefined
 }
 
 export interface UnsetTxFeeRatePreferenceRequest {
 }
 
 export interface UnsetTxFeeRatePreferenceReply {
-  tx_fee_rate_info?: TxFeeRateInfo | undefined
+  tx_fee_rate_info?: TxFeeRateInfo | null | undefined
 }
 
 export interface GetTransactionsRequest {
@@ -519,7 +519,7 @@ export interface GetTransactionRequest {
 }
 
 export interface GetTransactionReply {
-  tx_info?: TxInfo | undefined
+  tx_info?: TxInfo | null | undefined
 }
 
 export interface GetFundingAddressesRequest {
@@ -645,7 +645,7 @@ export interface CreateCompensationProposalRequest {
 }
 
 export interface CreateProposalReply {
-  proposal?: ProposalInfo | undefined
+  proposal?: ProposalInfo | null | undefined
 }
 
 export interface CreateReimbursementProposalRequest {
@@ -750,11 +750,11 @@ export type EditOfferRequest_EditType = 'ACTIVATION_STATE_ONLY' | 'FIXED_PRICE_O
 export interface PaymentAccount {
   id?: string | undefined
   creation_date?: string | undefined
-  payment_method?: PaymentMethod | undefined
+  payment_method?: PaymentMethod | null | undefined
   account_name?: string | undefined
   trade_currencies?: Array<TradeCurrency> | undefined
-  selected_trade_currency?: TradeCurrency | undefined
-  payment_account_payload?: PaymentAccountPayload | undefined
+  selected_trade_currency?: TradeCurrency | null | undefined
+  payment_account_payload?: PaymentAccountPayload | null | undefined
   extra_data?: Record<string, string> | undefined
 }
 
@@ -770,7 +770,7 @@ export interface AverageBsqTradePrice {
 }
 
 export interface TradeInfo {
-  offer?: OfferInfo | undefined
+  offer?: OfferInfo | null | undefined
   trade_id?: string | undefined
   short_id?: string | undefined
   date?: string | undefined
@@ -794,9 +794,9 @@ export interface TradeInfo {
   is_payout_published?: boolean | undefined
   is_completed?: boolean | undefined
   contract_as_json?: string | undefined
-  contract?: ContractInfo | undefined
+  contract?: ContractInfo | null | undefined
   trade_volume?: string | undefined
-  bsq_swap_trade_info?: BsqSwapTradeInfo | undefined
+  bsq_swap_trade_info?: BsqSwapTradeInfo | null | undefined
   closing_status?: string | undefined
   has_failed?: boolean | undefined
   error_message?: string | undefined
@@ -812,8 +812,8 @@ export interface AvailabilityResultWithDescription {
 }
 
 export interface BalancesInfo {
-  bsq?: BsqBalanceInfo | undefined
-  btc?: BtcBalanceInfo | undefined
+  bsq?: BsqBalanceInfo | null | undefined
+  btc?: BtcBalanceInfo | null | undefined
 }
 
 export interface AddressBalanceInfo {
@@ -870,7 +870,7 @@ export interface ProposalInfo {
 }
 
 export interface BallotInfo {
-  proposal?: ProposalInfo | undefined
+  proposal?: ProposalInfo | null | undefined
   vote?: string | undefined
   has_vote?: boolean | undefined
   vote_accept?: boolean | undefined
@@ -885,7 +885,7 @@ export interface MyVoteInfo {
 }
 
 export interface EvaluatedProposalInfo {
-  proposal?: ProposalInfo | undefined
+  proposal?: ProposalInfo | null | undefined
   is_accepted?: boolean | undefined
   required_quorum?: string | undefined
   required_threshold?: string | undefined
@@ -967,8 +967,8 @@ export interface ContractInfo {
   is_buyer_maker_and_seller_taker?: boolean | undefined
   maker_account_id?: string | undefined
   taker_account_id?: string | undefined
-  maker_payment_account_payload?: PaymentAccountPayloadInfo | undefined
-  taker_payment_account_payload?: PaymentAccountPayloadInfo | undefined
+  maker_payment_account_payload?: PaymentAccountPayloadInfo | null | undefined
+  taker_payment_account_payload?: PaymentAccountPayloadInfo | null | undefined
   maker_payout_address_string?: string | undefined
   taker_payout_address_string?: string | undefined
   lock_time?: string | undefined
@@ -1014,7 +1014,7 @@ export interface CryptoCurrency {
 }
 
 export interface FiatCurrency {
-  currency?: Currency | undefined
+  currency?: Currency | null | undefined
 }
 
 export interface AliPayAccountPayload {

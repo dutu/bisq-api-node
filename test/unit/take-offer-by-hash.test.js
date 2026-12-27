@@ -97,6 +97,8 @@ test('takeOfferByHash forwards the payload hash and metadata without calling Tak
 
   assert.equal(result.trade.trade_id, reply.trade.trade_id)
   assert.equal(result.trade.offer.offer_payload_hash, parameters.offer_payload_hash)
+  assert.equal(result.trade.contract, null)
+  assert.equal(result.failure_reason, null)
   assert.deepEqual(received, [{
     request: parameters,
     password: ['fixture-password'],

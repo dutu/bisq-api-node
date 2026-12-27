@@ -52,6 +52,11 @@ const takeRequest: TakeOfferRequest = {
 }
 const takeReply: TakeOfferReply = await trades.takeOfferByHash(takeRequest)
 const tradeAmount: string | undefined = takeReply.trade?.offer?.amount
+const nullableOfferReply: GetOfferReply = { offer: null }
+const nullableTakeReply: TakeOfferReply = {
+  trade: { contract: null },
+  failure_reason: null,
+}
 
 const legacyReply: TakeOfferReply = await trades.takeOffer(takeRequest)
 const version = await client.getVersion.getVersion()
@@ -92,6 +97,8 @@ void [
   offerHash,
   category,
   tradeAmount,
+  nullableOfferReply,
+  nullableTakeReply,
   legacyReply,
   version.version,
   network.network,

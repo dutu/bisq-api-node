@@ -60,44 +60,33 @@ function fieldType(field, namespace) {
   return type
 }
 
-function collectReferencedTypes(services, namespace) {
-  const types = new Map()
-  const pending = []
-
-  const addType = (type) => {
-    if (!type || types.has(type.fullName)) {
-      return
-    }
-    types.set(type.fullName, type)
-    pending.push(type)
-  }
-
-  for (const service of services) {
-    for (const method of service.methodsArray) {
-      addType(method.resolvedRequestType)
-      addType(method.resolvedResponseType)
-    }
-  }
-
-  while (pending.length > 0) {
-    const type = pending.shift()
+function collectReferencedTypes(messageTypes) {
+  const types = new Set(messageTypes)
+  for (const type of types) {
     if (type instanceof protobuf.Type) {
       for (const field of type.fieldsArray) {
-        addType(field.resolvedType)
+        if (field.resolvedType) {
+          types.add(field.resolvedType)
+        }
       }
     }
   }
 
-  return [...types.values()]
+  return types
 }
 
-function renderMessage(type, namespace, names) {
+function renderMessage(type, namespace, names, responseTypes) {
   const fields = type.fieldsArray.map((field) => {
     const name = names.get(field.resolvedType?.fullName)
     if (name === undefined && field.resolvedType) {
       throw new Error(`Referenced type was not collected: ${field.resolvedType.fullName}`)
     }
-    return `  ${field.name}?: ${fieldType(field, namespace)} | undefined`
+    // The loader defaults absent singular message fields to null outside oneofs.
+    const nullable = responseTypes.has(type)
+      && field.resolvedType instanceof protobuf.Type
+      && !field.repeated && !field.map && !field.partOf
+    const nullType = nullable ? ' | null' : ''
+    return `  ${field.name}?: ${fieldType(field, namespace)}${nullType} | undefined`
   })
 
   const interfaceName = names.get(type.fullName)
@@ -119,7 +108,11 @@ export async function generateDeclarations() {
   const namespace = root.lookup(packageName)
   const services = namespace.nestedArray
     .filter((entry) => entry instanceof protobuf.Service)
-  const referencedTypes = collectReferencedTypes(services, namespace)
+  const methods = services.flatMap((service) => service.methodsArray)
+  const referencedTypes = collectReferencedTypes(
+    methods.flatMap((method) => [method.resolvedRequestType, method.resolvedResponseType]),
+  )
+  const responseTypes = collectReferencedTypes(methods.map((method) => method.resolvedResponseType))
   const names = new Map()
 
   for (const type of referencedTypes) {
@@ -172,7 +165,7 @@ export async function generateDeclarations() {
         '',
       )
     } else {
-      sections.push(renderMessage(type, namespace, names), '')
+      sections.push(renderMessage(type, namespace, names, responseTypes), '')
     }
   }
 
